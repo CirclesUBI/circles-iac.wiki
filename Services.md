@@ -166,7 +166,7 @@ https://github.com/CirclesUBI/circles-docker/tree/main/relayer
 
 ### Scaleable
 
-Yes, the service itself is stateless and receives its state from the database. Worker tasks are locked via Redis and could potentially also be parallelized though I'm not sure if this is the actual bottleneck.
+Yes, the service itself is stateless and receives its state from the database. Worker tasks (checking if a Safe should be funded) executed by the Scheduler are locked via Redis and could potentially also be parallelized though I'm not sure if this is the actual bottleneck.
 
 ### Environment variables
 
