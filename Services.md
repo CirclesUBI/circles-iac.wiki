@@ -383,7 +383,23 @@ https://github.com/CirclesUBI/circles-docker/tree/main/relayer
 
 ### Scaleable
 
-Yes, the service itself is stateless and receives its state from the database. Worker tasks (checking if a Safe should be funded) executed by the Scheduler are locked via Redis and could potentially also be parallelized though I'm not sure if this is the actual bottleneck.
+Note from Gnosis Team: "For our services we run almost everything in Kubernetes cluster separating the difference pieces worker, scheduler and webapi and allowing scaling independently.
+
+Scaling the webapi of the relayer can be done based on cpu by just adding new instances.
+
+The worker the current implementation of the relayer would not allow to have multiple instances of it running because  it only works with two ethereum accounts, and adding more in parallel would
+create duplication of tx nonces etc, with  some changes I guess that would be possible but Uxio (the safe dev) would be the best to answer that better.
+
+My recommendation to scale the worker would be to do it horizontally in short term, that’s what we did in the past, put more resources for it.
+
+About the current load, the most loaded service is the transaction service not the relayer a few hundred/thousand users per day. The relayer doesn’t have that many users right now for two reasons:
+
+1. The mobile apps that made used for them are legacy now and no other app is using it, so only old users with those mobile apps are doing that. 
+2. Its mainnet and we don’t subsidize tx besides for our own token OWL so people use it for what they really need as they are paying gas fees in other tokens that have some value. I imagine in xdai being the transactions cheaper numbers are in another order of magnitude 
+
+Are you having issues with the relayer to submit transactions, keep track of receipts or what kind of problems you experience?
+
+The best person to help would be Uxio, I think we also have another telegram chat with him so feel free to ask him specific issues"
 
 ### Environment variables
 
