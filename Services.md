@@ -423,3 +423,5 @@ HUB_ADDRESS=
 PROXY_FACTORY_ADDRESS=
 SAFE_ADDRESS=
 ```
+
+The relayer also has a series of default env vars we add with this [script](https://github.com/CirclesUBI/circles-docker/blob/main/relayer/settings/base.py)
