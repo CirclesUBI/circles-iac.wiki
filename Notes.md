@@ -69,11 +69,7 @@ sudo passwd -l root
 * sysctl.conf
 
 ```
-#
-# /etc/sysctl.conf - Configuration file for setting system variables
-# See /etc/sysctl.d/ for additional system variables.
-# See sysctl.conf (5) for information.
-#
+# /etc/sysctl.conf
 
 #kernel.domainname = example.com
 
@@ -145,6 +141,8 @@ sudo sysctl -p
 * SSH
 
 ```
+# /etc/ssh/sshd_config
+
 : Port <ssh_port>
 : Protocol 2
 : LogLevel VERBOSE
@@ -180,4 +178,143 @@ sudo ufw enable
 
 * Install docker
 
+```
+# Install dependencies
+sudo apt-get install \
+    apt-transport-https \
+    ca-certificates \
+    curl \
+    gnupg-agent \
+    software-properties-common
+
+# Add repository
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
+sudo add-apt-repository \
+   "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
+   $(lsb_release -cs) \
+   stable"
+
+# Install Docker Engine
+sudo apt-get update
+sudo apt-get install docker-ce docker-ce-cli containerd.io
+```
+
+* Install docker-compose
+
+```
+sudo curl -L "https://github.com/docker/compose/releases/download/1.27.4/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+sudo chmod +x /usr/local/bin/docker-compose
+```
+
+* Install make, nodejs / npm and htop
+
+```
+sudo apt install build-essential nodejs npm htop
+```
+
+* Clone circles-docker repository
+
+```
+git clone https://github.com/CirclesUBI/circles-docker /home/shared/circles-docker
+```
+
+* Edit .env file in circles-docker
+
+```
+cp .env.example .env
+```
+
+```
+# /home/shared/circles-docker/.env
+
+ENV=production
+
+# LetsEncrypt! SSL
+SSL_EMAIL=
+
+# Hosts
+HOST_API=api.circles.garden
+HOST_APP=circles.garden
+HOST_GRAPH_NODE=graph.circles.garden
+HOST_RELAYER=relay.circles.garden
+
+# Postgres database
+POSTGRES_PASSWORD=<SECRET>
+POSTGRES_USER=<SECRET>
+
+# Ethereum node endpoints
+ETHEREUM_NODE_ARCHIVE_ENDPOINT=
+ETHEREUM_NODE_ENDPOINT=
+ETHEREUM_NODE_WS=
+
+# Service endpoints
+API_SERVICE_ENDPOINT=http://api:3000
+GRAPH_NODE_ENDPOINT=http://localhost:8020
+IPFS_NODE_ENDPOINT=http://localhost:5001
+RELAY_SERVICE_ENDPOINT=http://relayer-service:8888
+
+# Database names
+POSTGRES_DATABASE_API=api
+POSTGRES_DATABASE_GRAPH_NODE=graph
+POSTGRES_DATABASE_RELAYER=relayer
+
+# Smart Contract addresses
+HUB_ADDRESS=
+PROXY_FACTORY_ADDRESS=
+SAFE_ADDRESS=
+
+# Relayer Service
+DJANGO_SECRET_KEY=<SECRET>
+DJANGO_SETTINGS_MODULE=config.settings.production
+DJANGO_ALLOWED_HOSTS=.circles.garden
+CORS_ALLOWED_ORIGINS=https://circles.garden,https://api.circles.garden,https://relay.circles.garden,https://dashboard.circles.garden
+
+CELERY_BROKER_URL=redis://redis:6379/0
+RELAYER_REDIS_URL=redis://redis:6379/0
+
+SAFE_FUNDER_PRIVATE_KEY=<SECRET>
+SAFE_TX_SENDER_PRIVATE_KEY=<SECRET>
+
+# Graph node
+SUBGRAPH_NAME=CirclesUBI/circles-subgraph
+SUBGRAPH_NETWORK=mainnet
+ACCESS_TOKEN=<SECRET>
+
+# AWS S3
+AWS_REGION=eu-central-1
+AWS_S3_BUCKET=circles-ubi
+AWS_S3_BACKUP_BUCKET=circles-ubi-backup
+AWS_ACCESS_KEY_ID=<SECRET>
+AWS_SECRET_ACCESS_KEY=<SECRET>
+
+# App
+API_SERVICE_EXTERNAL=https://api.circles.garden
+BASE_PATH=https://circles.garden
+GRAPH_NODE_EXTERNAL=https://graph.circles.garden
+RELAY_SERVICE_EXTERNAL=https://relay.circles.garden
+
+# Sentry Service URL
+SENTRY_DSN_URL=
+
+# Blockchain explorer URL (blockscout.com etc.)
+EXPLORER_URL=
+
+# LocalStorage namespace
+# @WARNING: Changing this will reset all users accounts as they will loose
+# access to their former LocalStorage data. This should only be used for
+# breaking app releases!
+STORAGE_NAMESPACE=mainnet
+```
+
+* Start server
+
+```
+sudo ENV=production make build
+sudo ENV=production make up
+```
+
+* Create subgraph
+
+```
+make subgraph
 ```
