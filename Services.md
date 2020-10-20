@@ -1,3 +1,124 @@
+## App
+
+### Docker
+
+*Strictly not needed anymore as its hosted now on Netlify*
+
+https://github.com/CirclesUBI/circles-docker/tree/main/app
+
+### Domain
+
+`circles.garden`
+
+---
+
+## Graph Node
+
+### Docker
+
+*Official graph-node@v0.19.0 docker image*
+
+https://github.com/graphprotocol/graph-node/tree/master/docker
+
+### Docker compose
+
+```
+  ipfs:
+    image: ipfs/go-ipfs:v0.4.23
+    container_name: circles-ipfs-node
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    volumes:
+      - ipfs:/data/ipfs
+
+  graph:
+    image: graphprotocol/graph-node:v0.19.0
+    container_name: circles-graph-node
+    restart: unless-stopped
+    depends_on:
+      - db
+      - ipfs
+    ports:
+      - "8001:8001"
+      - "8020:8020"
+      - "8030:8030"
+      - "8040:8040"
+    environment:
+      - LETSENCRYPT_HOST=${HOST_GRAPH_NODE}
+      - LETSENCRYPT_EMAIL=${SSL_EMAIL}
+      - VIRTUAL_HOST=${HOST_GRAPH_NODE}
+      - VIRTUAL_PORT=8000
+      - ETHEREUM_POLLING_INTERVAL=25000
+      - ethereum=${SUBGRAPH_NETWORK}:${ETHEREUM_NODE_ARCHIVE_ENDPOINT}
+      - ipfs=ipfs:5001
+      - postgres_db=${POSTGRES_DATABASE_GRAPH_NODE}
+      - postgres_host=db:5432
+      - postgres_pass=${POSTGRES_PASSWORD}
+      - postgres_user=${POSTGRES_USER}
+```
+
+### Domain
+
+`graph.circles.garden`
+
+### Purpose
+
+* Indexes and caches data from the blockchain for other services
+* Is used internally by the api, api-worker and relayer
+* Is used externally by clients to display data in the UI
+
+### Database
+
+* **Name:** `graph`
+
+### Connected services
+
+* **Ethereum Node**
+* **IPFS Node**: Can be hosted internally, only stores subgraph
+
+### Scaleable
+
+Yes, can even run against own database, if parallelized should make use of `GRAPH_NODE_ID` env var (https://github.com/graphprotocol/graph-node/blob/master/docs/environment-variables.md#miscellaneous).
+
+### Subgraph
+
+We use this script here to automate subgraph deployment on graph instances:
+
+https://github.com/CirclesUBI/circles-docker/blob/main/scripts/deploy-subgraph.sh
+
+### Environment variables
+
+*Note: Some variables are not strictly used by the api itself but by the api-worker which inherits the same config and stack.*
+
+```
+# Hostname
+HOST_GRAPH_NODE=
+
+# Database
+POSTGRES_DATABASE_GRAPH_NODE=
+POSTGRES_PASSWORD=
+POSTGRES_USER=
+
+# Ethereum Archive Node RPC API
+ETHEREUM_NODE_ARCHIVE_ENDPOINT=
+
+# Graph create & deploy options
+SUBGRAPH_NAME=
+SUBGRAPH_NETWORK=
+
+IPFS_NODE_ENDPOINT=
+GRAPH_NODE_ENDPOINT=
+
+ACCESS_TOKEN=
+
+# Manifest variables
+HUB_ADDRESS=
+PROXY_FACTORY_ADDRESS=
+```
+
+---
+
 ## API
 
 ### Docker
