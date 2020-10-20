@@ -131,3 +131,78 @@ AWS_S3_BUCKET=
 AWS_ACCESS_KEY_ID=
 AWS_SECRET_ACCESS_KEY=
 ```
+
+---
+
+## Relayer Service (external) + Worker (internal) + Scheduler (internal)
+
+### Docker
+
+*Shares Docker configuration with API*
+
+https://github.com/CirclesUBI/circles-docker/tree/main/relayer
+
+### Domain
+
+`relay.circles.garden`
+
+### Purpose
+
+* Pays for meta transactions of users
+* Deploys Safe for users
+* Funds Token and Safe deployment when users have 3 incoming trust connections
+
+### Database
+
+* **Name:** `relayer`
+* **Tables:** Many!
+
+### Connected services
+
+* **Graph**: Read current trust connections for a user
+* **Database**
+* **Ethereum Node**: Meta transactions
+* **Redis**: Celery task management
+
+### Scaleable
+
+Yes, the service itself is stateless and receives its state from the database. Worker tasks are locked via Redis and could potentially also be parallelized though I'm not sure if this is the actual bottleneck.
+
+### Environment variables
+
+```
+# CORS
+CORS_ALLOWED_ORIGINS=
+DJANGO_ALLOWED_HOSTS=
+
+# Hostname
+HOST_RELAYER=
+
+# Session key
+DJANGO_SECRET_KEY=
+
+# Database
+POSTGRES_USER=
+POSTGRES_PASSWORD=
+POSTGRES_DATABASE_RELAYER=
+RELAYER_DATABASE=
+
+# Redis
+RELAYER_REDIS_URL=
+
+# Ethereum RPC Node
+ETHEREUM_NODE_ENDPOINT=
+
+# Funder and sender keys
+SAFE_TX_SENDER_PRIVATE_KEY
+SAFE_FUNDER_PRIVATE_KEY=
+
+# Graph Node
+GRAPH_NODE_EXTERNAL=
+SUBGRAPH_NAME=
+
+# Smart Contracts
+HUB_ADDRESS=
+PROXY_FACTORY_ADDRESS=0xD833215cBcc3f914bD1C9ece3EE7BF8B14f841bb
+SAFE_ADDRESS=0xC89Ce4735882C9F0f0FE26686c53074E09B0D550
+```
