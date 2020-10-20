@@ -1,17 +1,3 @@
-## App
-
-### Docker
-
-*Strictly not needed anymore as its hosted now on Netlify*
-
-https://github.com/CirclesUBI/circles-docker/tree/main/app
-
-### Domain
-
-`circles.garden`
-
----
-
 ## Graph Node
 
 ### Docker
