@@ -1,6 +1,6 @@
 ## Server provisioning
 
-* Update
+### Update
 
 ```
 sudo apt-get update
@@ -9,20 +9,20 @@ sudo apt-get autoremove
 sudo apt-get autoclean
 ```
 
-* Turn on automatic security updates
+### Turn on automatic security updates
 
 ```
 sudo apt-get install unattended-upgrades
 sudo dpkg-reconfigure -plow unattended-upgrades
 ```
 
-* Change `/etc/hostname` file:
+### Change `/etc/hostname` file:
 
 ```
 circles-<environment>
 ```
 
-* Add entries to `/etc/hosts` file:
+### Add entries to `/etc/hosts` file:
 
 ```
 127.0.1.1 circles-<environment>
@@ -38,7 +38,7 @@ circles-<environment>
 <ip_address> relay.circles.garden
 ```
 
-* Add users and create team group
+### Add users and create team group
 
 ```
 adduser adz
@@ -60,13 +60,13 @@ usermod -aG sudo adz
 usermod -aG sudo ana0
 ```
 
-* Disable root user
+### Disable root user
 
 ```
 sudo passwd -l root
 ```
 
-* sysctl.conf
+### sysctl.conf
 
 ```
 # /etc/sysctl.conf
@@ -138,7 +138,7 @@ net.ipv4.conf.all.log_martians = 1
 sudo sysctl -p
 ```
 
-* SSH
+### SSH
 
 ```
 # /etc/ssh/sshd_config
@@ -166,7 +166,7 @@ sudo sysctl -p
 sudo service ssh restart
 ```
 
-* Install and enable ufw
+### Install and enable ufw
 
 ```
 sudo apt install ufw
@@ -176,7 +176,7 @@ sudo ufw allow <ssh_port>
 sudo ufw enable
 ```
 
-* Install docker
+### Install docker
 
 ```
 # Install dependencies
@@ -199,26 +199,26 @@ sudo apt-get update
 sudo apt-get install docker-ce docker-ce-cli containerd.io
 ```
 
-* Install docker-compose
+### Install docker-compose
 
 ```
 sudo curl -L "https://github.com/docker/compose/releases/download/1.27.4/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
 sudo chmod +x /usr/local/bin/docker-compose
 ```
 
-* Install make, nodejs / npm and htop
+### Install make, nodejs / npm and htop
 
 ```
 sudo apt install build-essential nodejs npm htop
 ```
 
-* Clone circles-docker repository
+### Clone circles-docker repository
 
 ```
 git clone https://github.com/CirclesUBI/circles-docker /home/shared/circles-docker
 ```
 
-* Edit .env file in circles-docker
+### Edit .env file in circles-docker
 
 ```
 cp .env.example .env
@@ -306,14 +306,14 @@ EXPLORER_URL=
 STORAGE_NAMESPACE=mainnet
 ```
 
-* Start server
+### Start server
 
 ```
 sudo ENV=production make build
 sudo ENV=production make up
 ```
 
-* Create subgraph
+### Create subgraph
 
 ```
 make subgraph
