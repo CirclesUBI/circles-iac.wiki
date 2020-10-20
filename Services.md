@@ -89,8 +89,6 @@ https://github.com/CirclesUBI/circles-docker/blob/main/scripts/deploy-subgraph.s
 
 ### Environment variables
 
-*Note: Some variables are not strictly used by the api itself but by the api-worker which inherits the same config and stack.*
-
 ```
 # Hostname
 HOST_GRAPH_NODE=
@@ -126,6 +124,37 @@ PROXY_FACTORY_ADDRESS=
 *Shares Docker configuration with API Worker*
 
 https://github.com/CirclesUBI/circles-docker/tree/main/api
+
+### Docker compose
+
+```
+  api: &api
+    build:
+      context: ./api
+      args:
+        - GIT_COMMIT=9e99219
+    container_name: circles-api
+    restart: unless-stopped
+    depends_on:
+      - db
+    env_file:
+      - .env
+    environment:
+      - VIRTUAL_HOST=${HOST_API}
+      - LETSENCRYPT_HOST=${HOST_API}
+      - LETSENCRYPT_EMAIL=${SSL_EMAIL}
+      - GRAPH_NODE_ENDPOINT=http://graph:8000
+    command: ./run.sh
+
+  api-worker:
+    <<: *api
+    container_name: circles-api-worker
+    depends_on:
+      - db
+      - api
+      - graph
+    command: ./run-worker.sh
+```
 
 ### Domain
 
@@ -196,6 +225,37 @@ AWS_SECRET_ACCESS_KEY=
 
 https://github.com/CirclesUBI/circles-docker/tree/main/api
 
+### Docker compose
+
+```
+  api: &api
+    build:
+      context: ./api
+      args:
+        - GIT_COMMIT=9e99219
+    container_name: circles-api
+    restart: unless-stopped
+    depends_on:
+      - db
+    env_file:
+      - .env
+    environment:
+      - VIRTUAL_HOST=${HOST_API}
+      - LETSENCRYPT_HOST=${HOST_API}
+      - LETSENCRYPT_EMAIL=${SSL_EMAIL}
+      - GRAPH_NODE_ENDPOINT=http://graph:8000
+    command: ./run.sh
+
+  api-worker:
+    <<: *api
+    container_name: circles-api-worker
+    depends_on:
+      - db
+      - api
+      - graph
+    command: ./run-worker.sh
+```
+
 ### Purpose
 
 * Subscribes to transfer, trust, signup events on the blockchain
@@ -262,6 +322,56 @@ AWS_SECRET_ACCESS_KEY=
 *Shares Docker configuration with API*
 
 https://github.com/CirclesUBI/circles-docker/tree/main/relayer
+
+### Docker compose
+
+```
+  redis:
+    image: redis:6.0.1-alpine
+    container_name: circles-redis
+    restart: unless-stopped
+    env_file:
+      - .env
+
+  relayer-service: &relayer-service
+    build:
+      context: ./relayer
+      args:
+        - GIT_COMMIT=6faa547
+    container_name: circles-relayer-service
+    restart: unless-stopped
+    depends_on:
+      - db
+      - redis
+    working_dir: /safe-relay-service
+    env_file:
+      - .env
+    environment:
+      - C_FORCE_ROOT=true
+      - DEPLOY_MASTER_COPY_ON_INIT=0
+      - DEPLOY_PROXY_FACTORY_ON_INIT=0
+      - VIRTUAL_HOST=${HOST_RELAYER}
+      - LETSENCRYPT_HOST=${HOST_RELAYER}
+      - LETSENCRYPT_EMAIL=${SSL_EMAIL}
+    volumes:
+      - relayer:/nginx
+      - relayer_html:/usr/share/nginx/html/relayer
+    command: ./run.sh
+
+  relayer-worker: &relayer-worker
+    <<: *relayer-service
+    container_name: circles-relayer-worker
+    depends_on:
+      - db
+      - redis
+      - relayer-service
+    command: ./run-worker.sh
+
+  relayer-scheduler:
+    <<: *relayer-worker
+    container_name: circles-relayer-scheduler
+    command: ./run-scheduler.sh
+```
 
 ### Domain
 
